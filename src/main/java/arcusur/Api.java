@@ -196,6 +196,7 @@ public class Api {
       String fecha = fechaOriginal(t.registrado); // @PrePersist la reemplaza al guardar; se restituye después
       t.registrado = null;
       List<String> ajustes = ajustar(t);
+      if (incoherente(t)) ajustes.add("revisar: más años desempleado que de vida profesional");
       if (t.email == null || t.email.isBlank() || !t.email.contains("@")) {
         t.email = correoInterno("titulado");
         ajustes.add("sin correo válido: se asignó un identificador interno");
@@ -770,6 +771,7 @@ public class Api {
     o.put("probApertura", Estadistica.r(ok * 1.0 / it));
     o.put("probConjunta", Estadistica.r(q));
     o.put("minimo", min);
+    o.put("probExacta", Estadistica.r(exacta(n, q, min))); // cálculo teórico, sin azar
     if (conDistribucion) {
       // Distribución de los inscritos entre el percentil 0,5 y el 99,5 (porcentaje de iteraciones por valor).
       int lo = (int) Math.floor(d.getPercentile(0.5)), hi = (int) Math.ceil(d.getPercentile(99.5));
@@ -787,8 +789,13 @@ public class Api {
     return o;
   }
 
+  /** Probabilidad binomial exacta de reunir al menos "min" inscritos. */
+  static double exacta(int n, double q, int min) {
+    return 1 - new BinomialDistribution(null, n, q).cumulativeProbability(min - 1);
+  }
+
   /** Guarda una corrida en la base de datos. area vacía = programa en general. */
-  private void guardarSim(Map<String, Object> r, String area, String corrida, String escenario, String datos, int n,
+  private void guardarSim(Map<String, Object> r, String filtro, String area, String corrida, String escenario, String datos, int n,
       double pInteres, double pInscribe, int it, int nT, String origen) {
     Simulacion s = new Simulacion();
     s.fecha = java.time.OffsetDateTime.now().toString();
@@ -796,6 +803,7 @@ public class Api {
     s.escenario = escenario;
     s.datos = datos;
     s.area = area;
+    s.filtro = filtro;
     s.poblacion = n;
     s.minimo = (Integer) r.get("minimo");
     s.iteraciones = it;
@@ -815,12 +823,21 @@ public class Api {
   /** Cálculo de la simulación (ver {@link #sim}); lo usan el panel y la carga de la demostración. */
   private Map<String, Object> simular(String datos, Map<String, Object> p) {
     if (!List.of("reales", "demo", "todos").contains(datos)) datos = "reales";
-    List<Titulado> ts = titulados(datos);
+    // Filtros opcionales por segmento de madurez y por sector donde trabaja.
+    String seg = txt(p, "segmento", "", 20), sector = txt(p, "sector", "", 20);
+    List<Titulado> ts = titulados(datos).stream()
+        .filter(t -> seg.isEmpty() || (segmento(t) != null && segmento(t).toLowerCase(Locale.ROOT).startsWith(seg)))
+        .filter(t -> sector.isEmpty() || (t.sector != null && Estadistica.clave(t.sector).equals(Estadistica.clave(sector))))
+        .collect(Collectors.toList());
+    String filtro = Stream.of(seg, sector).filter(x -> !x.isEmpty()).collect(Collectors.joining(" · "));
 
     // Probabilidad de interés observada en las respuestas (si hay); es el valor por defecto de la simulación.
     long conInteres = ts.stream().filter(t -> t.interes != null && !t.interes.isBlank()).count(); // quien no respondió no cuenta
     Double deLaEncuesta = conInteres == 0 ? null
         : ts.stream().filter(t -> "SI".equalsIgnoreCase(t.interes)).count() * 1.0 / conInteres;
+    if (!filtro.isEmpty() && deLaEncuesta == null && !(p.get("probInteres") instanceof Number)) {
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "No hay respuestas para ese segmento.");
+    }
     double pInteres = Math.min(1, Math.max(0, num(p, "probInteres", deLaEncuesta != null ? deLaEncuesta : 0.6)));
     String origen = deLaEncuesta != null && Math.abs(pInteres - deLaEncuesta) < 0.005 ? "datos" : "manual";
 
@@ -838,7 +855,7 @@ public class Api {
     o.put("nTitulados", ts.size());
     o.put("origenInteres", origen);
     o.put("probInteresUsada", Estadistica.r(pInteres));
-    if (guardar) guardarSim(o, null, corrida, escenario, datos, n, pInteres, pInscribe, it, ts.size(), origen);
+    if (guardar) guardarSim(o, filtro, null, corrida, escenario, datos, n, pInteres, pInscribe, it, ts.size(), origen);
 
     // Por área: cada área recibe la participación que tuvo entre quienes eligieron una (q_area = q x participación).
     Map<String, Long> porArea = new LinkedHashMap<>();
@@ -859,10 +876,23 @@ public class Api {
         fila.put("participacion", Estadistica.r(parte));
         fila.putAll(ra);
         areas.add(fila);
-        if (guardar) guardarSim(ra, e.getKey(), corrida, escenario, datos, n, pInteres, pInscribe, it, ts.size(), origen);
+        if (guardar) guardarSim(ra, filtro, e.getKey(), corrida, escenario, datos, n, pInteres, pInscribe, it, ts.size(), origen);
       }
     }
     o.put("porArea", areas);
+    // Sensibilidad: cómo cambia la apertura según la tasa de inscripción supuesta.
+    List<Map<String, Object>> sensibilidad = new ArrayList<>();
+    for (double tasa : new double[] {0.20, 0.25, 0.30, 0.35}) {
+      sensibilidad.add(Map.of("tasa", tasa, "media", Estadistica.r(n * pInteres * tasa),
+          "prob", Estadistica.r(exacta(n, pInteres * tasa, min))));
+    }
+    o.put("sensibilidad", sensibilidad);
+    // Menor tasa de inscripción (pasos de 0,5 puntos) con al menos 80 % de probabilidad de abrir; -1 si no existe.
+    double tasaSegura = -1;
+    for (int k = 1; k <= 200 && tasaSegura < 0; k++) {
+      if (exacta(n, pInteres * k / 200.0, min) >= 0.8) tasaSegura = k / 200.0;
+    }
+    o.put("tasaSegura", tasaSegura);
     o.put("corrida", corrida);
     o.put("guardada", guardar);
     return o;

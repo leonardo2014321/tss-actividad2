@@ -32,6 +32,9 @@ public class Simulacion {
   /** Área de posgrado simulada; vacía si es el programa en general. */
   public String area;
 
+  /** Segmento o sector con que se filtraron los titulados; vacío si se usaron todos. */
+  public String filtro;
+
   /** Parámetros del modelo. */
   public int poblacion, minimo, iteraciones;
   public double probInteres, probInscribe, probConjunta;
