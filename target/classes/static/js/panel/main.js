@@ -114,6 +114,18 @@ document.addEventListener("click", async (e) => {
   recargar();
 });
 
+// Si la sesión venció, el servidor responde 403 y se vuelve a la pantalla de ingreso.
+const pedir = window.fetch.bind(window);
+window.fetch = async (...args) => {
+  const r = await pedir(...args);
+  if (r.status === 403) location.replace("login.html");
+  return r;
+};
+$("salir").onclick = async () => {
+  await fetch("/api/auth/logout", { method: "POST" });
+  location.replace("login.html");
+};
+
 iniciarSimulacion(ctx);
 iniciarRegistros(ctx, recargar); // tras editar o eliminar una respuesta, el panel recalcula sus estadísticas
 cargar(true).then(() => resimular(ctx));
