@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Ingresar · ARCUSUR</title>
+  <link rel="stylesheet" href="css/base.css">
+  <style>
+    .acceso { max-width: 360px; margin: 10vh auto; padding: 28px; background: var(--superficie); border: 1px solid var(--linea); border-radius: var(--r); }
+    .acceso label { display: block; margin: 14px 0; font-weight: 600; }
+    .acceso input { display: block; width: 100%; box-sizing: border-box; height: var(--ctl); margin-top: 4px; padding: 0 10px; border: 1px solid var(--linea-fuerte); border-radius: var(--r); font: inherit; }
+    .acceso button { width: 100%; margin-top: 8px; }
+  </style>
+</head>
+<body>
+<main class="acceso">
+  <h1>Panel de análisis</h1>
+  <form id="f">
+    <label>Usuario<input id="usuario" required autocomplete="username"></label>
+    <label>Contraseña<input id="clave" type="password" required autocomplete="current-password"></label>
+    <p id="msg" role="alert"></p>
+    <button class="btn btn-primario" id="ok">Ingresar</button>
+    <button class="btn" type="button" id="modo">Crear una cuenta</button>
+  </form>
+  <p><a href="index.html">Volver a las encuestas</a></p>
+</main>
+<script>
+  const $ = (id) => document.getElementById(id);
+  let registro = false;
+  const enviar = (ruta) => fetch("/api/auth/" + ruta, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ usuario: $("usuario").value, clave: $("clave").value }),
+  });
+  $("modo").onclick = () => {
+    registro = !registro;
+    $("ok").textContent = registro ? "Registrarme" : "Ingresar";
+    $("modo").textContent = registro ? "Ya tengo cuenta" : "Crear una cuenta";
+    $("msg").textContent = "";
+  };
+  $("f").onsubmit = async (e) => {
+    e.preventDefault();
+    try {
+      let r = await enviar(registro ? "registro" : "login");
+      if (r.ok && registro) r = await enviar("login");
+      if (r.ok) return location.replace("dashboard.html");
+      $("msg").textContent = (await r.json()).message;
+    } catch {
+      $("msg").textContent = "No se pudo conectar con el servidor.";
+    }
+  };
+</script>
+</body>
+</html>
