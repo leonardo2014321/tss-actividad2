@@ -332,6 +332,7 @@ public class Api {
     if (tr.existsByEmailIgnoreCaseAndIdNot(t.email, id)) throw new ResponseStatusException(HttpStatus.CONFLICT, repetido);
     coherente(t);
     t.id = actual.id;
+    t.propietario = actual.propietario; // la respuesta sigue siendo del mismo usuario
     t.demo = actual.demo;
     t.registrado = actual.registrado;
     try {
@@ -373,6 +374,7 @@ public class Api {
     String repetido = "Ese correo ya pertenece a otra respuesta de empleadores.";
     if (er.existsByEmailIgnoreCaseAndIdNot(e.email, id)) throw new ResponseStatusException(HttpStatus.CONFLICT, repetido);
     e.id = actual.id;
+    e.propietario = actual.propietario; // la respuesta sigue siendo del mismo usuario
     e.demo = actual.demo;
     e.registrado = actual.registrado;
     try {

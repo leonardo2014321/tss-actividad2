@@ -17,6 +17,10 @@ public class Simulacion {
 
   @Id @GeneratedValue public Long id;
 
+  /** Usuario dueño de la fila. Lo asigna y lo filtra Hibernate (ver {@link Propietario}). */
+  @org.hibernate.annotations.TenantId @com.fasterxml.jackson.annotation.JsonIgnore 
+  @Column(columnDefinition = "varchar(30) default 'administrador'") public String propietario;
+
   /** Fecha y hora (ISO 8601) en que se calculó. */
   public String fecha;
 

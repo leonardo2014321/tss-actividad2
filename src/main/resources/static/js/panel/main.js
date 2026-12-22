@@ -123,6 +123,11 @@ window.fetch = async (...args) => {
 };
 $("salir").onclick = async () => {
   await fetch("/api/auth/logout", { method: "POST" });
+  try {
+    sessionStorage.removeItem("arcusur.clave"); // la clave de administración no pasa al siguiente usuario
+  } catch {
+    /* sin almacenamiento: no hay nada que borrar */
+  }
   location.replace("login.html");
 };
 
