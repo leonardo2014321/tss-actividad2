@@ -12,3 +12,9 @@ data/*.trace.db
 *.jar
 data/
 target/
+
+*.zip
+*.patch
+Arcusur/
+app/
+runtime/
