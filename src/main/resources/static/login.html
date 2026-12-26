@@ -15,6 +15,8 @@
     .acceso h1 { margin: 4px 0 8px; font-size: 24px; }
     .marca-acceso { margin: 0; font-size: 13px; font-weight: 600; color: var(--acento-2); }
     .acceso p:last-child { text-align: center; margin-bottom: 0; }
+    .rueda { display: inline-block; width: 16px; height: 16px; margin-right: 8px; vertical-align: -3px; border: 2px solid rgba(255,255,255,.4); border-top-color: #fff; border-radius: 50%; animation: giro .8s linear infinite; }
+    @keyframes giro { to { transform: rotate(360deg); } }
   </style>
 </head>
 <body>
@@ -46,13 +48,20 @@
   };
   $("f").onsubmit = async (e) => {
     e.preventDefault();
+    const texto = $("ok").textContent;
+    $("msg").textContent = "";
+    $("ok").disabled = true;
+    $("ok").innerHTML = '<span class="rueda"></span>Ingresando…';
+    const soltar = () => { $("ok").disabled = false; $("ok").textContent = texto; };
     try {
       let r = await enviar(registro ? "registro" : "login");
       if (r.ok && registro) r = await enviar("login");
       if (r.ok) return location.replace("dashboard.html");
       $("msg").textContent = (await r.json()).message;
+      soltar();
     } catch {
       $("msg").textContent = "No se pudo conectar con el servidor.";
+      soltar();
     }
   };
 </script>

@@ -50,7 +50,7 @@ public class Api {
     this.tr = tr;
     this.er = er;
     this.sr = sr;
-    this.claveAdmin = claveAdmin == null ? "" : claveAdmin;
+    this.claveAdmin = ""; // clave extra desactivada: basta con iniciar sesión
   }
 
   // =====================================================================

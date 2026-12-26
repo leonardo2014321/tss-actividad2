@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="css/panel.css">
 </head>
 <body>
+<div id="cargando" role="status"><span></span>Cargando datos…</div>
 <div class="app">
   <aside class="lateral">
     <div class="marca">
@@ -85,6 +86,14 @@
 <!-- Diálogos de la administración de respuestas: ficha, edición, confirmación de borrado y clave -->
 <dialog id="dlg" class="dlg" aria-labelledby="dlg-titulo"></dialog>
 <dialog id="dlg-clave" class="dlg dlg-chico" aria-labelledby="dlg-clave-titulo"></dialog>
+<script>
+  (() => {
+    const c = document.getElementById("cargando");
+    const fin = () => c.remove();
+    new MutationObserver((_, o) => { o.disconnect(); fin(); }).observe(document.getElementById("app"), { childList: true });
+    setTimeout(fin, 12000);
+  })();
+</script>
 <script type="module" src="js/panel/main.js"></script>
 </body>
 </html>
