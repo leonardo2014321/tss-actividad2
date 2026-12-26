@@ -10,10 +10,16 @@
     .acceso label { display: block; margin: 14px 0; font-weight: 600; }
     .acceso input { display: block; width: 100%; box-sizing: border-box; height: var(--ctl); margin-top: 4px; padding: 0 10px; border: 1px solid var(--linea-fuerte); border-radius: var(--r); font: inherit; }
     .acceso button { width: 100%; margin-top: 8px; }
+    body { min-height: 100vh; margin: 0; padding: 0 16px; background: linear-gradient(160deg, #14263a, #1f4d7a); }
+    .acceso { box-shadow: 0 18px 50px rgba(0,0,0,.3); border-radius: 12px; }
+    .acceso h1 { margin: 4px 0 8px; font-size: 24px; }
+    .marca-acceso { margin: 0; font-size: 13px; font-weight: 600; color: var(--acento-2); }
+    .acceso p:last-child { text-align: center; margin-bottom: 0; }
   </style>
 </head>
 <body>
 <main class="acceso">
+  <p class="marca-acceso">ARCUSUR · Ingeniería de Sistemas · UMSS</p>
   <h1>Panel de análisis</h1>
   <form id="f">
     <label>Usuario<input id="usuario" required autocomplete="username"></label>
@@ -22,7 +28,7 @@
     <button class="btn btn-primario" id="ok">Ingresar</button>
     <button class="btn" type="button" id="modo">Crear una cuenta</button>
   </form>
-  <p><a href="index.html">Volver a las encuestas</a></p>
+  <p><a href="index.html">¿Vienes a responder? Ir a las encuestas</a></p>
 </main>
 <script>
   const $ = (id) => document.getElementById(id);

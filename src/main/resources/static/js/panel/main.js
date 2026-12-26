@@ -22,7 +22,7 @@ const VISTAS = [
   { id: "simulacion", etiqueta: "Oferta de posgrado", titulo: "Oferta de posgrado", detalle: "Probabilidad de que un programa alcance el mínimo de inscritos, con y sin becas.", visible: () => true, estatica: true },
   { id: "estadistica", etiqueta: "Análisis estadístico", titulo: "Análisis estadístico", detalle: "Uniformidad de las respuestas y relaciones entre variables.", render: (s) => vEstadistica(s, ctx), visible: (s) => s.nTitulados > 0 || s.nEmpleadores > 0 },
   { id: "datos", etiqueta: "Calidad de datos", titulo: "Calidad de datos", detalle: "Muestra, validación, exportación y administración de los datos.", render: (s) => vDatos(s, ctx), visible: () => true },
-  { id: "registros", etiqueta: "Respuestas", titulo: "Administración de respuestas", detalle: "Consulte, edite y elimine las respuestas guardadas en la base de datos.", visible: () => true, estatica: true },
+  { id: "registros", etiqueta: "Respuestas e importar", titulo: "Administración de respuestas", detalle: "Consulte, edite y elimine las respuestas guardadas en la base de datos.", visible: () => true, estatica: true },
 ];
 
 let visibles = [];

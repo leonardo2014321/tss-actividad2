@@ -317,7 +317,7 @@ function pintarCascaron() {
     (k === "simulaciones"
       ? ""
       : `<a class="btn btn-primario" href="index.html#${k}">Nueva respuesta</a>` +
-        `<button type="button" class="btn" data-reg="importar" title="Cargar respuestas desde un Excel exportado de Microsoft Forms o Google Forms">Importar desde Excel</button>` +
+        `<button type="button" class="btn btn-primario" data-reg="importar" title="Cargar respuestas desde un Excel exportado de Microsoft Forms o Google Forms">⬆ Importar datos desde Excel</button>` +
         `<input type="file" id="reg-archivo" accept=".xlsx,.xls,.csv" hidden>` +
         `<button type="button" class="btn btn-peligro" data-reg="borrartodas"${E.datos[k].length ? "" : " disabled"} title="Elimina de golpe todas las respuestas de esta lista">Eliminar todas</button>`) +
     `<a class="btn" href="/api/export/${csv}?datos=${ctx.fuente}&sep=%3B" download="${csv}">Descargar CSV</a>`;

@@ -370,3 +370,12 @@ fieldset.cmp legend { margin-bottom: 6px; }
 .veredicto.alta, .chip.alta { background: var(--verde-suave); border-color: var(--verde-linea); color: var(--verde); }
 .veredicto.media, .chip.media { background: var(--ambar-suave); border-color: var(--ambar-linea); color: var(--ambar); }
 .veredicto.baja, .chip.baja { background: var(--rojo-suave); border-color: var(--rojo-linea); color: var(--rojo); }
+
+/* Mejoras de interfaz (solo apariencia) */
+.bloque { box-shadow: 0 1px 3px rgba(20, 38, 58, .08); border-radius: 10px; }
+.btn { transition: filter .15s, box-shadow .15s; }
+.btn:not(:disabled):hover { filter: brightness(.96); box-shadow: 0 2px 6px rgba(20, 38, 58, .15); }
+.btn:focus-visible, .menu button:focus-visible { outline: 3px solid #7fb0e0; outline-offset: 2px; }
+.reg-herr { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.reg-herr input[type="search"] { flex: 1 1 260px; }
+.reg-herr [data-reg="borrartodas"] { margin-left: auto; }
