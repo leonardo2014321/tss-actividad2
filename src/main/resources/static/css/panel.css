@@ -361,3 +361,12 @@ fieldset.cmp legend { margin-bottom: 6px; }
   .vista[hidden] { display: block !important; }
   .bloque, .ind { break-inside: avoid; }
 }
+
+/* Conclusión de la simulación y etiquetas de lectura */
+.veredicto { margin-bottom: 16px; padding: 18px 20px; border: 1px solid; border-radius: var(--r); }
+.veredicto h3 { margin: 0 0 6px; font-size: 22px; }
+.veredicto p { margin: 4px 0 0; max-width: 68ch; color: var(--tinta); }
+.chip { display: inline-block; padding: 2px 8px; border: 1px solid; border-radius: var(--r); font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+.veredicto.alta, .chip.alta { background: var(--verde-suave); border-color: var(--verde-linea); color: var(--verde); }
+.veredicto.media, .chip.media { background: var(--ambar-suave); border-color: var(--ambar-linea); color: var(--ambar); }
+.veredicto.baja, .chip.baja { background: var(--rojo-suave); border-color: var(--rojo-linea); color: var(--rojo); }

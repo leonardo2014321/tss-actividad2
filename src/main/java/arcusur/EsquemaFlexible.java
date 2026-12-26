@@ -41,6 +41,24 @@ public class EsquemaFlexible implements ApplicationRunner {
   @Override
   public void run(ApplicationArguments args) {
     for (String tabla : TABLAS) aflojar(tabla);
+    separarPorUsuario();
+  }
+
+  /**
+   * Actualiza una base creada antes de que cada usuario tuviera sus propios datos: las filas sin dueño pasan al usuario
+   * principal y se quita la antigua restricción que impedía repetir un correo entre usuarios distintos.
+   */
+  private void separarPorUsuario() {
+    try (Connection c = origen.getConnection(); Statement st = c.createStatement()) {
+      for (String tabla : List.of("titulado", "empleador", "simulacion")) {
+        st.executeUpdate("UPDATE " + tabla + " SET propietario = '" + Propietario.PRINCIPAL + "' WHERE propietario IS NULL");
+      }
+      for (String tabla : TABLAS) {
+        st.execute("ALTER TABLE " + tabla + " DROP CONSTRAINT IF EXISTS uk_" + tabla + "_email");
+      }
+    } catch (SQLException x) {
+      throw new IllegalStateException("No se pudieron separar los datos por usuario", x);
+    }
   }
 
   private void aflojar(String tabla) {

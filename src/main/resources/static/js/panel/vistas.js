@@ -151,7 +151,7 @@ export function vTitulados(s) {
   ]);
 
   const insercion = seccion("Inserción laboral", [
-    D("situacion"), D("tiempoPrimerTrabajo"), D("sector"), D("rubro"), D("departamento"), D("remuneracion"),
+    D("situacion"), D("tiempoPrimerTrabajo"), D("numEmpleos"), D("sector"), D("rubro"), D("departamento"), D("remuneracion"),
   ]);
 
   const formacion = seccion("Formación continua", [D("area"), D("orgPosgrado"), D("nivelPosgrado"), D("financiamiento")], {

@@ -17,6 +17,10 @@ public class Simulacion {
 
   @Id @GeneratedValue public Long id;
 
+  /** Usuario dueño de la fila. Lo asigna y lo filtra Hibernate (ver {@link Propietario}). */
+  @org.hibernate.annotations.TenantId @com.fasterxml.jackson.annotation.JsonIgnore 
+  @Column(columnDefinition = "varchar(30) default 'administrador'") public String propietario;
+
   /** Fecha y hora (ISO 8601) en que se calculó. */
   public String fecha;
 
@@ -31,6 +35,9 @@ public class Simulacion {
 
   /** Área de posgrado simulada; vacía si es el programa en general. */
   public String area;
+
+  /** Segmento o sector con que se filtraron los titulados; vacío si se usaron todos. */
+  public String filtro;
 
   /** Parámetros del modelo. */
   public int poblacion, minimo, iteraciones;

@@ -55,7 +55,7 @@ final class Exportacion {
   private static List<Field> campos(Class<?> c) {
     return Arrays.stream(c.getDeclaredFields())
         .filter(f -> Modifier.isPublic(f.getModifiers()) && !Modifier.isStatic(f.getModifiers()))
-        .filter(f -> !f.getName().equals("id") && !f.getName().equals("demo"))
+        .filter(f -> !List.of("id", "demo", "propietario").contains(f.getName()))
         .collect(Collectors.toList());
   }
 

@@ -10,3 +10,5 @@ data/*.trace.db
 
 # Ejecutables
 *.jar
+data/
+target/

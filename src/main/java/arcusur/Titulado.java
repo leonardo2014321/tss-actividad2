@@ -15,13 +15,17 @@ import jakarta.validation.constraints.*;
  * no entra en el análisis de ese campo y el panel de calidad de datos lo cuenta como dato faltante.
  */
 @Entity
-@Table(name = "titulado", uniqueConstraints = @UniqueConstraint(name = "uk_titulado_email", columnNames = "email"))
+@Table(name = "titulado", uniqueConstraints = @UniqueConstraint(name = "uk_titulado_propietario_email", columnNames = {"propietario", "email"}))
 public class Titulado {
 
   /** Identificador autogenerado. */
   @Id @GeneratedValue public Long id;
 
-  /** Correo que identifica la respuesta: obligatorio y único (cada persona responde una sola vez). Se guarda en minúsculas. */
+  /** Usuario dueño de la fila. Lo asigna y lo filtra Hibernate (ver {@link Propietario}). */
+  @org.hibernate.annotations.TenantId @com.fasterxml.jackson.annotation.JsonIgnore 
+  @Column(columnDefinition = "varchar(30) default 'administrador'") public String propietario;
+
+  /** Correo que identifica la respuesta: obligatorio y único por usuario del panel. Se guarda en minúsculas. */
   @NotBlank @Email @Size(max = 255) public String email;
 
   /** Fecha y hora de registro (ISO 8601). La asigna el servidor al guardar. */

@@ -11,11 +11,15 @@ import jakarta.validation.constraints.*;
  * falte algún campo (queda null y no entra en el análisis de ese campo; el panel de calidad lo cuenta).
  */
 @Entity
-@Table(name = "empleador", uniqueConstraints = @UniqueConstraint(name = "uk_empleador_email", columnNames = "email"))
+@Table(name = "empleador", uniqueConstraints = @UniqueConstraint(name = "uk_empleador_propietario_email", columnNames = {"propietario", "email"}))
 public class Empleador {
 
   /** Identificador autogenerado. */
   @Id @GeneratedValue public Long id;
+
+  /** Usuario dueño de la fila. Lo asigna y lo filtra Hibernate (ver {@link Propietario}). */
+  @org.hibernate.annotations.TenantId @com.fasterxml.jackson.annotation.JsonIgnore 
+  @Column(columnDefinition = "varchar(30) default 'administrador'") public String propietario;
 
   /** Correo de contacto que identifica la respuesta: obligatorio y único. Se guarda en minúsculas. */
   @NotBlank @Email @Size(max = 255) public String email;
